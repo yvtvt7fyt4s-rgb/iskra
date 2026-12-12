@@ -1,0 +1,106 @@
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; overflow:hidden; background:#0b0e17; touch-action:none; overscroll-behavior:none;
+  font-family:'Manrope',system-ui,sans-serif; color:#e8e6df; user-select:none; -webkit-user-select:none; }
+canvas#cv { position:fixed; inset:0; width:100%; height:100%; display:block; }
+
+/* ---------- ЭКРАНЫ ---------- */
+.screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:18px; z-index:20; padding:24px; text-align:center; }
+.hidden { display:none !important; }
+
+.band { position:absolute; left:-10%; top:14%; width:120%; height:190px; background:#ff2e4d;
+  transform:rotate(-6deg); box-shadow:0 20px 80px rgba(255,46,77,.35); z-index:-1; }
+.title-wrap { position:relative; }
+.logo { font-family:'Rubik Mono One',monospace; font-size:clamp(64px,16vw,150px); line-height:.95;
+  color:#0b0e17; background:#f3efe4; padding:6px 28px 2px; display:inline-block;
+  transform:rotate(-6deg) skewX(-4deg); letter-spacing:.02em;
+  box-shadow:10px 12px 0 #ff2e4d, 20px 24px 60px rgba(0,0,0,.6); }
+.tagline { margin-top:26px; font-weight:800; letter-spacing:.35em; text-transform:uppercase;
+  color:#ffb020; font-size:clamp(11px,2.4vw,15px); text-shadow:0 0 18px rgba(255,176,32,.5); }
+
+.menu { display:flex; flex-direction:column; gap:12px; margin-top:34px; width:min(340px,86vw); }
+.btn { font-family:'Manrope',sans-serif; font-weight:800; letter-spacing:.12em; font-size:15px;
+  padding:14px 22px; border:2px solid #e8e6df; background:transparent; color:#e8e6df; cursor:pointer;
+  transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s, background .12s, color .12s; }
+.btn:active { transform:scale(.94) skewX(-2deg); }
+.btn-main { background:#ff2e4d; border-color:#ff2e4d; color:#0b0e17; box-shadow:5px 5px 0 #f3efe4; }
+.btn-main:hover { transform:translate(-2px,-2px); box-shadow:8px 8px 0 #f3efe4; }
+.btn-main:disabled { opacity:.35; box-shadow:none; transform:none; cursor:default; }
+.btn-ghost { border-color:#3a4157; color:#9aa3bd; }
+.foot { position:absolute; bottom:18px; left:0; right:0; font-size:12px; color:#5b6478; padding:0 20px; }
+
+.panel-card { background:rgba(13,16,28,.92); border:1px solid #2a3147; padding:26px 24px; max-width:620px; width:min(620px,94vw);
+  max-height:88vh; overflow:auto; text-align:left; box-shadow:0 30px 80px rgba(0,0,0,.55); }
+.panel-card h2 { font-family:'Rubik Mono One',monospace; font-size:22px; color:#ffb020; margin-bottom:14px; letter-spacing:.05em; }
+.panel-card h3 { font-size:14px; color:#f3efe4; margin:12px 0 4px; letter-spacing:.1em; text-transform:uppercase; }
+.panel-card p { font-size:13.5px; line-height:1.65; color:#b9c0d4; margin:4px 0 12px; }
+.panel-card .dim { color:#5b6478; }
+.cols { display:flex; gap:22px; flex-wrap:wrap; }
+.cols > div { flex:1 1 220px; }
+
+.step { display:flex; align-items:center; gap:10px; margin:14px 0 8px; font-weight:800; font-size:13px;
+  letter-spacing:.08em; color:#e8e6df; }
+.stepnum { width:24px; height:24px; flex:0 0 24px; display:flex; align-items:center; justify-content:center;
+  background:#ff2e4d; color:#0b0e17; font-weight:800; transform:rotate(-6deg); }
+textarea { width:100%; height:74px; background:#0b0e17; border:1px solid #2a3147; color:#7ee7d9;
+  font-family:ui-monospace,monospace; font-size:10px; padding:8px; resize:none; margin-bottom:8px; user-select:text; -webkit-user-select:text; }
+textarea:focus { outline:1px solid #ffb020; }
+.status { min-height:20px; font-size:12.5px; color:#ffb020; margin:4px 0 10px; font-weight:700; }
+.status.err { color:#ff2e4d; }
+
+/* ---------- ПОБЕДА ---------- */
+.win-wrap { display:flex; flex-direction:column; gap:14px; align-items:center; }
+.win-title { font-family:'Rubik Mono One',monospace; font-size:clamp(44px,10vw,90px); color:#f3efe4;
+  transform:rotate(-5deg); text-shadow:6px 6px 0 #ff2e4d, 12px 12px 30px rgba(0,0,0,.7); }
+.win-sub { font-weight:800; letter-spacing:.3em; color:#ffb020; text-transform:uppercase; font-size:14px; }
+
+/* ---------- HUD ---------- */
+#hud { position:fixed; inset:0; z-index:15; pointer-events:none; }
+.hpanel { position:absolute; top:14px; width:min(300px,40vw); }
+.hpanel.left { left:14px; } .hpanel.right { right:14px; text-align:right; }
+.hname { font-family:'Rubik Mono One',monospace; font-size:13px; letter-spacing:.08em; margin-bottom:5px; }
+.hpanel.left .hname { color:#ff5c73; } .hpanel.right .hname { color:#4dede0; }
+.hbar { height:10px; background:#1a1f30; border:1px solid #2a3147; transform:skewX(-14deg); overflow:hidden; }
+.hbar i { display:block; height:100%; width:100%; transition:width .18s ease-out; }
+.hpanel.left .hbar i { background:linear-gradient(90deg,#ff2e4d,#ff7a5c); }
+.hpanel.right .hbar i { background:linear-gradient(90deg,#4dede0,#23e0c8); margin-left:auto; }
+.pips { display:flex; gap:3px; margin-top:6px; }
+.hpanel.right .pips { justify-content:flex-end; }
+.pips b { width:10px; height:10px; background:#1a1f30; border:1px solid #2a3147; transform:rotate(45deg) scale(.8); transition:all .2s; }
+.hpanel.left .pips b.on { background:#ff2e4d; border-color:#ff2e4d; box-shadow:0 0 8px #ff2e4d; }
+.hpanel.right .pips b.on { background:#23e0c8; border-color:#23e0c8; box-shadow:0 0 8px #23e0c8; }
+#feed { position:absolute; top:64px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column;
+  gap:4px; align-items:center; }
+#feed div { background:rgba(11,14,23,.75); border:1px solid #2a3147; padding:3px 12px; font-size:12px;
+  font-weight:800; letter-spacing:.1em; animation:feedin .25s cubic-bezier(.34,1.56,.64,1); }
+@keyframes feedin { from { transform:translateY(-12px) scale(.8); opacity:0; } }
+#cd-big { position:absolute; top:38%; left:0; right:0; text-align:center; font-family:'Rubik Mono One',monospace;
+  font-size:clamp(60px,14vw,130px); color:#f3efe4; text-shadow:5px 5px 0 #ff2e4d; opacity:0; }
+#cd-big.pop { animation:cdpop .9s ease-out; }
+@keyframes cdpop { 0% { opacity:0; transform:scale(2.4) rotate(-8deg); } 18% { opacity:1; transform:scale(1) rotate(-3deg); } 80% { opacity:1; } 100% { opacity:0; } }
+#hint { position:absolute; bottom:16px; left:0; right:0; text-align:center; font-size:12px; color:#5b6478;
+  letter-spacing:.14em; transition:opacity 1s; }
+
+#btn-mute { position:fixed; top:12px; right:12px; z-index:40; width:40px; height:40px; background:rgba(11,14,23,.7);
+  border:1px solid #2a3147; color:#e8e6df; font-size:17px; cursor:pointer; }
+#btn-mute:active { transform:scale(.9); }
+
+/* ---------- ТАЧ-УПРАВЛЕНИЕ ---------- */
+#touch { position:fixed; inset:0; z-index:18; pointer-events:none; }
+#zone-l { position:absolute; left:0; top:0; bottom:0; width:46%; pointer-events:auto; }
+#stick-base { position:absolute; width:120px; height:120px; border-radius:50%; border:2px solid rgba(232,230,223,.25);
+  background:rgba(232,230,223,.06); display:none; }
+#stick-knob { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%;
+  background:rgba(243,239,228,.85); box-shadow:0 0 20px rgba(243,239,228,.4); transition:transform .08s; }
+.tbtn { position:absolute; border-radius:50%; border:2px solid rgba(232,230,223,.3); background:rgba(20,24,40,.55);
+  display:flex; align-items:center; justify-content:center; pointer-events:auto;
+  backdrop-filter:blur(2px); transition:transform .1s cubic-bezier(.34,1.56,.64,1), box-shadow .1s, border-color .1s; }
+.tbtn span { font-size:9px; font-weight:800; letter-spacing:.12em; color:rgba(232,230,223,.85); pointer-events:none; }
+#tb-fire { width:92px; height:92px; right:22px; bottom:30px; border-color:rgba(255,46,77,.7); }
+#tb-fire span { font-size:12px; color:#ff5c73; }
+#tb-jump { width:66px; height:66px; right:128px; bottom:96px; }
+#tb-strike { width:66px; height:66px; right:132px; bottom:14px; }
+#tb-dash { width:56px; height:56px; right:38px; bottom:140px; }
+.tbtn.pressed { transform:scale(.88); box-shadow:0 0 26px rgba(255,176,32,.55); border-color:#ffb020; }
+.tbtn.cool { opacity:.45; }
+.tbtn .fill { position:absolute; inset:0; border-radius:50%; }

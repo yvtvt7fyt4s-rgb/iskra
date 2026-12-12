@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ИСКРА — дуэль по коду</title>
+<meta name="description" content="2D-дуэль 1 на 1 прямо в браузере. Без серверов, без регистраций: обменяйся кодом с другом — и в бой.">
+<meta name="theme-color" content="#0b0e17">
+<meta property="og:title" content="ИСКРА — дуэль по коду">
+<meta property="og:description" content="Два кода. Одна арена. Открой файл, обменяйся кодами с другом и сразись. Без серверов и регистраций.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>⚡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<button id="btn-mute" title="Звук">🔊</button>
+
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div class="screen" id="scr-title">
+  <div class="band"></div>
+  <div class="title-wrap">
+    <div class="logo">ИСКРА</div>
+    <div class="tagline">два кода · одна арена · ноль серверов</div>
+  </div>
+  <div class="menu">
+    <button class="btn btn-main" id="btn-create">СОЗДАТЬ ДУЭЛЬ</button>
+    <button class="btn btn-main" id="btn-join">ПОДКЛЮЧИТЬСЯ ПО КОДУ</button>
+    <button class="btn" id="btn-solo">СПАРИНГ С БОТОМ</button>
+    <button class="btn btn-ghost" id="btn-howto">КАК ИГРАТЬ</button>
+  </div>
+  <div class="foot">игра работает даже без интернета-сайта — просто открой файл и отправь код другу в мессенджере</div>
+</div>
+
+<!-- КАК ИГРАТЬ -->
+<div class="screen hidden" id="scr-howto">
+  <div class="panel-card">
+    <h2>КАК ИГРАТЬ</h2>
+    <div class="cols">
+      <div>
+        <h3>Клавиатура + мышь</h3>
+        <p><b>A / D</b> — движение · <b>Пробел</b> — прыжок (двойной!)<br>
+        <b>Мышь</b> — прицел · <b>ЛКМ</b> — искра<br>
+        <b>E</b> — удар ладонью · <b>Shift</b> — рывок</p>
+      </div>
+      <div>
+        <h3>Телефон</h3>
+        <p><b>Левый джойстик</b> — бег, рывок вверх — прыжок<br>
+        <b>Кнопки справа</b> — искра, прыжок, удар, рывок<br>
+        Прицел наводится на противника автоматически</p>
+      </div>
+    </div>
+    <h3>Подключение по коду</h3>
+    <p>1. Один жмёт «Создать дуэль» и отправляет <b>свой код</b> другу в любом мессенджере.<br>
+       2. Друг вставляет код, получает <b>код-ответ</b> и отправляет обратно.<br>
+       3. Хост вставляет код-ответ — соединение прямое, сервер не участвует.</p>
+    <p class="dim">10 попаданий — победа. Аптечка лечит. Урон в упор — ударом ладони.</p>
+    <button class="btn" id="btn-howto-back">ПОНЯТНО</button>
+  </div>
+</div>
+
+<!-- ХОСТ -->
+<div class="screen hidden" id="scr-host">
+  <div class="panel-card">
+    <h2>СОЗДАТЬ ДУЭЛЬ</h2>
+    <div class="step"><span class="stepnum">1</span> Отправь другу этот код (ⓘ «скопировать» → в мессенджер)</div>
+    <textarea id="host-code" readonly placeholder="Жми «Сгенерировать»..."></textarea>
+    <button class="btn" id="btn-gen">СГЕНЕРИРОВАТЬ КОД</button>
+    <button class="btn btn-ghost" id="btn-copy-host">СКОПИРОВАТЬ</button>
+    <div class="step"><span class="stepnum">2</span> Вставь сюда код-ответ от друга</div>
+    <textarea id="host-reply" placeholder="Код-ответ друга..."></textarea>
+    <div id="host-status" class="status"></div>
+    <button class="btn btn-main" id="btn-host-connect" disabled>СОЕДИНИТЬСЯ</button>
+    <button class="btn btn-ghost" id="btn-host-back">НАЗАД</button>
+  </div>
+</div>
+
+<!-- ГОСТЬ -->
+<div class="screen hidden" id="scr-join">
+  <div class="panel-card">
+    <h2>ПОДКЛЮЧИТЬСЯ</h2>
+    <div class="step"><span class="stepnum">1</span> Вставь код от хоста</div>
+    <textarea id="join-code" placeholder="Код хоста..."></textarea>
+    <div id="join-status" class="status"></div>
+    <button class="btn btn-main" id="btn-join-connect">ПОЛУЧИТЬ КОД-ОТВЕТ</button>
+    <div class="step"><span class="stepnum">2</span> Отправь этот код-ответ хосту</div>
+    <textarea id="join-reply" readonly placeholder="Появится после подключения..."></textarea>
+    <button class="btn btn-ghost" id="btn-copy-join" disabled>СКОПИРОВАТЬ КОД-ОТВЕТ</button>
+    <button class="btn btn-ghost" id="btn-join-back">НАЗАД</button>
+  </div>
+</div>
+
+<!-- ОШИБКА / ОБРЫВ -->
+<div class="screen hidden" id="scr-err">
+  <div class="panel-card">
+    <h2 id="err-title">ОЙ</h2>
+    <p id="err-msg"></p>
+    <button class="btn btn-main" id="btn-err-back">В МЕНЮ</button>
+  </div>
+</div>
+
+<!-- ПОБЕДА -->
+<div class="screen hidden" id="scr-win">
+  <div class="win-wrap">
+    <div class="win-title" id="win-title">ПОБЕДА</div>
+    <div class="win-sub" id="win-sub"></div>
+    <button class="btn btn-main" id="btn-rematch">РЕВАНШ</button>
+    <button class="btn btn-ghost" id="btn-menu2">В МЕНЮ</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hpanel left">
+    <div class="hname" id="name0">КАРМИН</div>
+    <div class="hbar"><i id="hp0"></i></div>
+    <div class="pips" id="pips0"></div>
+  </div>
+  <div class="hpanel right">
+    <div class="hname" id="name1">БИРЮЗА</div>
+    <div class="hbar"><i id="hp1"></i></div>
+    <div class="pips" id="pips1"></div>
+  </div>
+  <div id="feed"></div>
+  <div id="cd-big"></div>
+  <div id="hint">A/D — бег · ПРОБЕЛ — прыжок ×2 · ЛКМ — искра · E — удар · SHIFT — рывок</div>
+</div>
+
+<!-- ТАЧ-УПРАВЛЕНИЕ -->
+<div id="touch" class="hidden">
+  <div id="zone-l"></div>
+  <div id="stick-base"><div id="stick-knob"></div></div>
+  <div class="tbtn" id="tb-dash"><span>РЫВОК</span></div>
+  <div class="tbtn" id="tb-jump"><span>ПРЫЖОК</span></div>
+  <div class="tbtn" id="tb-strike"><span>УДАР</span></div>
+  <div class="tbtn big" id="tb-fire"><span>ИСКРА</span></div>
+</div>
+
+<script src="net.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
